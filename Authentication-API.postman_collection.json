@@ -1,0 +1,272 @@
+{
+  "_postman_id": "auth-api-collection-v2",
+  "info": {
+    "name": "🔐 Login & Registrasi API - Spring Security JWT",
+    "description": "Complete API Collection for Login & Registration with Spring Security and JWT Token\n\n🚀 BASE URL: http://localhost:8081\n\n⚠️ SERVER HARUS RUNNING di port 8081\n\n📝 URUTAN TEST:\n1. Signup - Daftarkan user baru\n2. Login - Login dengan credentials  \n3. Test Protected - Gunakan token\n4. Refresh Token - Minta token baru",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1️⃣ SIGNUP - Daftar User Baru",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set('auth_token', jsonData.token);",
+              "    pm.environment.set('refresh_token', jsonData.refreshToken);",
+              "    pm.environment.set('user_id', jsonData.id);",
+              "    console.log('✅ Token Saved! Use it in next requests');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"postman_user_{{$timestamp}}\",\n  \"email\": \"postman_{{$timestamp}}@example.com\",\n  \"password\": \"PostmanPass123\",\n  \"fullName\": \"Postman Test User\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/auth/signup",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "auth",
+            "signup"
+          ]
+        },
+        "description": "Register new user and get JWT token\n\nResponse: 201 Created"
+      }
+    },
+    {
+      "name": "2️⃣ LOGIN - Login dengan Username & Password",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set('auth_token', jsonData.token);",
+              "    pm.environment.set('refresh_token', jsonData.refreshToken);",
+              "    console.log('✅ Login berhasil! Token sudah tersimpan');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"testuser123\",\n  \"password\": \"Password123\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Login with username and password\n\nResponse: 200 OK\n\n⚠️ Change username/password to match registered user"
+      }
+    },
+    {
+      "name": "3️⃣ TEST PROTECTED - Pakai Token",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "// Auto set token dari environment",
+              "var token = pm.environment.get('auth_token');",
+              "if (!token) {",
+              "    console.log('⚠️ Token tidak ditemukan! Jalankan LOGIN atau SIGNUP dulu');",
+              "} else {",
+              "    console.log('✅ Token ditemukan, siap test');",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    pm.test('✅ Protected endpoint accessible with valid token', function() {",
+              "        pm.expect(pm.response.code).to.equal(200);",
+              "    });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{auth_token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8081/api/auth/test",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "auth",
+            "test"
+          ]
+        },
+        "description": "Test protected endpoint with valid JWT token\n\nResponse: 200 OK\n\n⚠️ Token otomatis diset dari LOGIN/SIGNUP response"
+      }
+    },
+    {
+      "name": "4️⃣ REFRESH TOKEN - Dapatkan Token Baru",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "    var jsonData = pm.response.json();",
+              "    pm.environment.set('auth_token', jsonData.token);",
+              "    console.log('✅ Token berhasil di-refresh!');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:8081/api/auth/refresh-token?refreshToken={{refresh_token}}",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "auth",
+            "refresh-token"
+          ],
+          "query": [
+            {
+              "key": "refreshToken",
+              "value": "{{refresh_token}}"
+            }
+          ]
+        },
+        "description": "Refresh access token using refresh token\n\nResponse: 200 OK\n\n⚠️ Refresh token otomatis diset dari LOGIN response"
+      }
+    },
+    {
+      "name": "❌ ERROR TEST - Duplicate Username",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"testuser123\",\n  \"email\": \"differentemail@example.com\",\n  \"password\": \"Password123\",\n  \"fullName\": \"Different User\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/auth/signup",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "auth",
+            "signup"
+          ]
+        },
+        "description": "Test error handling - try to register with existing username\n\nExpected Response: 400 Bad Request\nMessage: \"Username already exists\""
+      }
+    },
+    {
+      "name": "❌ ERROR TEST - Wrong Password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"testuser123\",\n  \"password\": \"WrongPassword\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8081/api/auth/login",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8081",
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Test error handling - try to login with wrong password\n\nExpected Response: 401 Unauthorized\nMessage: \"Login failed: Bad credentials\""
+      }
+    }
+  ]
+}
